@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ЭлектроНорма Pro — Инженерный навигатор НТД</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:20px}
+.wrap{max-width:1150px;margin:0 auto}
+.top{background:#0f172a;color:#fff;padding:16px 20px;border-radius:10px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.panel{background:#fff;padding:18px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:18px}
+.lbl{font-size:12px;font-weight:bold;color:#64748b;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.s-card{border:2px solid #e2e8f0;border-radius:8px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;transition:0.15s}
+.s-card:hover{border-color:#93c5fd}
+.s-card.act{border-color:#1e40af;background:#eff6ff}
+.sub-row{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #e2e8f0}
+.sub-btn{background:#f1f5f9;border:1px solid #cbd5e1;padding:6px 13px;border-radius:16px;cursor:pointer;font-weight:bold;font-size:13px}
+.sub-btn.act{background:#0f766e;color:#fff;border-color:#0f766e}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;flex-wrap:wrap;gap:10px}
+.badge{background:#dbeafe;color:#1e40af;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:bold}
+.u-card{background:#fff;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:8px;padding:16px;margin-bottom:12px}
+.u-top{display:flex;justify-content:space-between;margin-bottom:6px;font-weight:bold;flex-wrap:wrap;gap:6px}
+.u-dt{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:4px;font-size:12px}
+.u-p{background:#f8fafc;padding:10px;border-radius:6px;font-size:14px;margin:8px 0}
+.btn{background:#1e40af;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;font-size:13px}
+.btn-w{background:#fff;color:#0f172a;border:1px solid #94a3b8;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:bold;font-size:13px;margin-left:6px}
+.ai-box{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1}
+.sol{background:#f8fafc;border:1px solid #cbd5e1;padding:9px;border-radius:6px;margin-top:6px;font-size:13.5px}
+.d-row{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ok{background:#dcfce7;color:#166534;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><strong style="font-size:20px">⚡ ЭлектроНорма Pro</strong> <span style="color:#94a3b8;font-size:13px">| Инженерный навигатор НТД</span></div>
+<div style="font-size:13px">Отраслей: <strong>12</strong> • Типов объектов: <strong>34</strong></div>
+</div>
+
+<div class="panel">
+<div class="lbl">Шаг 1. Выберите отрасль (12 направлений):</div>
+<div class="s-grid" id="sGrid"></div>
+<div class="lbl">Шаг 2. Уточните тип предприятия / здания:</div>
+<div class="sub-row" id="subRow"></div>
+</div>
+
+<div class="sec-h"><strong style="font-size:18px">🔥 Актуальные изменения в нормативах</strong><span class="badge" id="objBadge"></span></div>
+<div id="updBox"></div>
+
+<div class="sec-h" style="margin-top:24px"><strong style="font-size:18px">📋 Действующие НТД для объекта</strong><span style="font-size:13px;color:#64748b" id="cnt"></span></div>
+<div id="docBox"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="data_ext1.js"></script>
+<script src="data_ext2.js"></script>
+<script src="auto_updates.js"></script>
+<script>
+let cSec='agro',cSub='gh';
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
+
+function draw(){
+if(typeof db==='undefined'){
+document.getElementById('updBox').innerHTML='<div style="color:#dc2626;padding:15px;background:#fef2f2;border-radius:8px;">⚠️ Не найдены файлы базы данных (data.js)!</div>';
+return;
+}
+const sg=document.getElementById('sGrid');sg.innerHTML='';
+Object.keys(db).forEach(k=>{
+const c=mk('div','s-card'+(k===cSec?' act':''));
+c.onclick=()=>{cSec=k;cSub=Object.keys(db[k].subs)[0];draw();};
+const ic=mk('span','',db[k].i);ic.style.fontSize='22px';
+const inf=mk('div');inf.append(mk('strong','',db[k].n),mk('br'),mk('small','',db[k].d));
+c.append(ic,inf);sg.appendChild(c);
+});
+
+const subs=db[cSec].subs,sr=document.getElementById('subRow');sr.innerHTML='';
+Object.keys(subs).forEach(k=>{
+const b=mk('button','sub-btn'+(k===cSub?' act':''),subs[k].t);
+b.onclick=()=>{cSub=k;draw();};sr.appendChild(b);
+});
+
+const cur=subs[cSub];
+document.getElementById('objBadge').textContent='Объект: '+cur.t;
+
+const ub=document.getElementById('updBox');ub.innerHTML='';
+cur.u.forEach(x=>{
+const c=mk('div','u-card'),tp=mk('div','u-top');
+const cd=mk('span','',x.c);cd.style.color='#1e40af';
+tp.append(cd,mk('span','u-dt','📅 '+x.dt));
+const h=mk('div','',x.h);h.style.fontWeight='bold';h.style.fontSize='15.5px';
+const p=mk('div','u-p','Суть: '+x.p);
+const ab=mk('div','ai-box');x.s.forEach(st=>ab.appendChild(mk('div','sol',st)));
+const b1=mk('button','btn','✨ Варианты решения');b1.onclick=()=>{ab.style.display=ab.style.display==='block'?'none':'block';};
+const b2=mk('button','btn-w','📥 В Word');b2.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',cur.t+'\n\n'+x.c+' ('+x.dt+')\n'+x.h+'\n'+x.p+'\n\nРЕШЕНИЯ:\n'+x.s.join('\n')],{type:'application/msword'}));a.download='Normativ_Proekt.doc';a.click();};
+c.append(tp,h,p,b1,b2,ab);ub.appendChild(c);
+});
+
+const dbx=document.getElementById('docBox');dbx.innerHTML='';
+document.getElementById('cnt').textContent='Найдено НТД: '+cur.d.length;
+cur.d.forEach(x=>{
+const r=mk('div','d-row'),l=mk('div');
+const c=mk('strong','',x.c);c.style.color='#1e40af';
+const n=mk('div','',x.n);n.style.fontSize='14px';n.style.margin='2px 0';
+const m=mk('small','','📌 '+x.m);m.style.color='#0f766e';m.style.fontWeight='bold';
+l.append(c,n,m);r.append(l,mk('span','ok','Действует'));dbx.appendChild(r);
+});
+}
+draw();
+</script>
+</body>
+</html>
