@@ -840,15 +840,17 @@ const autoUpdates = [
     ]
   }
 ];
+if (typeof salesDB !== 'undefined') {
+  autoUpdates.forEach(r => {
+    if (salesDB[r.sec] && salesDB[r.sec].subs[r.sub]) {
+      salesDB[r.sec].subs[r.sub].items.unshift({c:r.code, dt:r.dt, h:r.h, p:r.p, pain:r.pain, prod:r.prod, talk:r.talk});
+    }
+  });
+}
 if (typeof db !== 'undefined') {
   autoUpdates.forEach(r => {
     if (db[r.sec] && db[r.sec].subs[r.sub]) {
-      const exists = db[r.sec].subs[r.sub].u.some(x => x.h === r.h);
-      if (!exists) {
-        db[r.sec].subs[r.sub].u.push({
-          c: r.code, dt: r.dt, url: r.url, h: r.h, simple: r.simple, clause: r.clause, s: r.s, verified: true
-        });
-      }
+      db[r.sec].subs[r.sub].u.unshift({c:r.code, dt:r.dt, h:r.h, p:r.p, s:[r.eng]});
     }
   });
 }
