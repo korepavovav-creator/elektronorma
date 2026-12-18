@@ -114,6 +114,8 @@ function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.t
 function switchTab(tab){
 document.getElementById('viewNav').style.display=tab==='nav'?'block':'none';
 document.getElementById('viewCalc').style.display=tab==='calc'?'block':'none';
+if(document.getElementById('viewNtdSearch')) document.getElementById('viewNtdSearch').style.display='none';
+if(document.getElementById('tNtdSearch')) document.getElementById('tNtdSearch').classList.remove('act');
 document.getElementById('tNav').classList.toggle('act',tab==='nav');
 document.getElementById('tCalc').classList.toggle('act',tab==='calc');
 if(tab==='calc'&&typeof renderCalcs==='function')renderCalcs();
